@@ -47,7 +47,7 @@ const quickInfo = [
 
 const Contact: React.FC = () => {
     return (
-        <section id="contact" className="relative bg-dark-900 overflow-hidden pt-28 pb-12 border-t border-white/5">
+        <section id="contact" className="relative bg-light-bg overflow-hidden pt-28 pb-12 border-t border-black/5">
             {/* Background elements */}
             <div className="absolute inset-0 dot-pattern pointer-events-none opacity-30" />
             <div className="absolute inset-0 bg-hero-gradient pointer-events-none" />
@@ -61,13 +61,13 @@ const Contact: React.FC = () => {
                     transition={{ duration: 0.6 }}
                     className="text-center mb-16"
                 >
-                    <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest block mb-3">
-                        Inquiries & Channels
+                    <span className="text-[10px] font-mono text-indigo-500 font-bold uppercase tracking-widest block mb-3">
+                        [INQUIRIES_GATEWAY]
                     </span>
-                    <h2 className="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-white mb-4 leading-tight">
-                        Get In Touch
+                    <h2 className="font-display font-black text-3xl sm:text-4xl md:text-5xl text-zinc-900 mb-4 leading-tight uppercase">
+                        GET IN TOUCH
                     </h2>
-                    <p className="text-sm text-white/40 max-w-md mx-auto leading-relaxed">
+                    <p className="text-sm text-zinc-500 max-w-md mx-auto leading-relaxed">
                         Open to collaborations, engineering opportunities, and interesting discussions about agentic AI architectures.
                     </p>
                 </motion.div>
@@ -84,16 +84,16 @@ const Contact: React.FC = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.5, delay: i * 0.1 }}
-                            className="group rounded-2xl p-6 flex items-center gap-4 border border-white/5 bg-white/[0.01] hover:border-white/10 hover:bg-white/[0.02] transition-all duration-300 hover:scale-[1.01]"
+                            className="group rounded-2xl p-6 flex items-center gap-4 border border-black/5 bg-white shadow-sm hover:border-black/12 transition-all duration-300 hover:scale-[1.01]"
                         >
-                            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white/40 group-hover:text-white/80 transition-colors duration-200" style={{ background: 'rgba(255,255,255,0.03)' }}>
+                            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-zinc-400 bg-zinc-50 group-hover:text-indigo-600 transition-colors duration-200">
                                 {s.icon}
                             </div>
                             <div>
-                                <p className="text-white/20 text-[9px] font-mono uppercase tracking-widest">{s.name}</p>
-                                <p className="text-white/60 text-xs font-mono font-medium group-hover:text-white/80 transition-colors duration-200">{s.label}</p>
+                                <p className="text-zinc-400 text-[9px] font-mono uppercase tracking-widest">{s.name}</p>
+                                <p className="text-zinc-700 text-xs font-mono font-medium group-hover:text-zinc-900 transition-colors duration-200">{s.label}</p>
                             </div>
-                            <svg className="w-3.5 h-3.5 ml-auto text-white/10 group-hover:text-white/40 group-hover:translate-x-0.5 transition-all duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-3.5 h-3.5 ml-auto text-zinc-300 group-hover:text-zinc-600 group-hover:translate-x-0.5 transition-all duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                             </svg>
                         </motion.a>
@@ -110,18 +110,18 @@ const Contact: React.FC = () => {
                 >
                     {quickInfo.map((info) => (
                         <div key={info.label} className="text-center">
-                            <p className="text-white/20 text-[9px] font-mono uppercase tracking-widest mb-1.5">{info.label}</p>
-                            <p className="text-white/50 text-xs font-semibold">{info.value}</p>
+                            <p className="text-zinc-400 text-[9px] font-mono uppercase tracking-widest mb-1.5">{info.label}</p>
+                            <p className="text-zinc-800 text-xs font-semibold">{info.value}</p>
                         </div>
                     ))}
                 </motion.div>
 
                 {/* Divider */}
-                <div className="w-full h-px bg-gradient-to-r from-transparent via-white/[0.04] to-transparent mb-8" />
+                <div className="w-full h-px bg-gradient-to-r from-transparent via-black/[0.05] to-transparent mb-8" />
 
                 {/* Footer */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-4 font-mono">
-                    <p className="text-white/15 text-[10px]">
+                    <p className="text-zinc-400 text-[10px]">
                         © {new Date().getFullYear()} Yashvardhan Ojha. Built with React & Three.js.
                     </p>
                     <div className="flex items-center gap-5">
@@ -131,7 +131,7 @@ const Contact: React.FC = () => {
                                 href={s.href}
                                 target={s.href.startsWith('mailto') ? undefined : '_blank'}
                                 rel="noopener noreferrer"
-                                className="text-white/20 hover:text-white/60 transition-colors duration-200"
+                                className="text-zinc-400 hover:text-zinc-800 transition-colors duration-200"
                                 aria-label={s.name}
                             >
                                 {s.icon}

@@ -307,10 +307,14 @@ export default function Lanyard({
         return () => window.removeEventListener('resize', onResize);
     }, []);
 
+    const adjustedPosition = isMobile
+        ? [position[0], position[1], position[2] * 1.35] as [number, number, number]
+        : position;
+
     return (
         <div className={`relative z-0 w-full h-full flex justify-center items-center ${className}`}>
             <Canvas
-                camera={{ position, fov }}
+                camera={{ position: adjustedPosition, fov }}
                 dpr={[1, isMobile ? 1.5 : 2.5]}
                 gl={{ alpha: transparent, antialias: true }}
                 onCreated={({ gl }) =>

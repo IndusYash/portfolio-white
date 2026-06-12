@@ -1,214 +1,179 @@
-import React, { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import React from 'react';
+import { motion } from 'framer-motion';
+import TechCorners from './TechCorners';
 
-/* ─── Data ─────────────────────────────────────────────────────────────────── */
-
-interface ExperienceItem {
+interface Milestone {
+    index: string;
     role: string;
-    company: string;
-    type: string;
+    organization: string;
     period: string;
-    current: boolean;
-    description: string[];
-    techUsed: string[];
+    type: string;
+    contribution: string;
+    bullets: string[];
+    techStack?: string[];
     accentColor: string;
 }
 
-const experiences: ExperienceItem[] = [
+const milestones: Milestone[] = [
     {
+        index: '04',
         role: 'AI Developer Intern',
-        company: 'ATG World Networks',
-        type: 'Internship',
+        organization: 'ATG World Networks',
         period: 'May 2026 — Present',
-        current: true,
-        description: [
-            'Developing and exploring agentic AI workflows using LangChain and LangGraph',
-            'Working with Large Language Models (LLMs), prompt engineering, and multi-agent orchestration systems',
-            'Contributing to the design and optimization of AI-driven solutions for enterprise applications',
+        type: 'Active Professional Practice',
+        contribution: 'Designing autonomous multi-agent state machines and self-correcting RAG retrieval engines.',
+        bullets: [
+            'Building and exploring stateful multi-agent workflows using LangGraph and LangChain',
+            'Integrating self-correcting prompt iterations for document structural check engines',
+            'Collaborating on enterprise-ready AI services utilizing vector databases and advanced tool calling'
         ],
-        techUsed: ['LangChain', 'LangGraph', 'LLMs', 'Prompt Engineering', 'Multi-Agent Systems'],
-        accentColor: '#a855f7',
+        techStack: ['LangGraph', 'LangChain', 'LLMs', 'Prompt Engineering', 'Vector DBs'],
+        accentColor: '#8b5cf6' // Violet
     },
+    {
+        index: '03',
+        role: 'Secretary of Publishing',
+        organization: 'The Editorial Board (MMMUT Official)',
+        period: '2026 — 2027',
+        type: 'Official University Office',
+        contribution: 'Elected to manage university publishing calendars and digital event media registries.',
+        bullets: [
+            'Overseeing editorial review cycles and managing a collaborative team of writers',
+            'Automated society content pipelines to sync registrations with secure auth gates'
+        ],
+        techStack: ['React', 'Supabase DB', 'RLS Policies', 'Vite'],
+        accentColor: '#6366f1' // Indigo
+    },
+    {
+        index: '02',
+        role: 'Executive Member & Organizer',
+        organization: 'FLUX & Abhyudaya Festival',
+        period: '2025 — 2027',
+        type: 'Leadership & Events',
+        contribution: 'Led registration systems and coordinated lit-cultural hackathons for MMMUT.',
+        bullets: [
+            'Coordinated event registration workflows for Abhyudaya literary Fest',
+            'Mentored CSE freshmen on structural programming concepts and github repository usage'
+        ],
+        techStack: ['React', 'Node.js', 'PostgreSQL', 'Project Scheduling'],
+        accentColor: '#059669' // Emerald
+    },
+    {
+        index: '01',
+        role: 'SIH Competitor & FLUX Founding Member',
+        organization: 'MMMUT University Campus',
+        period: '2024 — 2027',
+        type: 'Foundations & Hackathons',
+        contribution: 'Established core coding foundations and represented university in competitive problem solving.',
+        bullets: [
+            'Selected for Smart India Hackathon (SIH) internal qualifiers at MMMUT',
+            'Co-founded FLUX, the official CSE department society to coordinate developer hackathons'
+        ],
+        techStack: ['Python', 'Data Structures', 'Git', 'System Layouts'],
+        accentColor: '#2563eb' // Blue
+    }
 ];
-
-interface PositionItem {
-    role: string;
-    org: string;
-    period: string;
-}
-
-const positions: PositionItem[] = [
-    { role: 'Secretary', org: 'The Editorial Board (University\'s official publishing body)', period: '2026 — 2027' },
-    { role: 'Executive Member', org: 'FLUX', period: '2025 — 2027' },
-    { role: 'Executive Member', org: 'Abhyudaya — Annual Art-Cultural & Literary Fest, MMMUT', period: '2024 — 2027' },
-];
-
-interface AchievementItem {
-    text: string;
-}
-
-const achievements: AchievementItem[] = [
-    { text: 'Selected for Smart India Hackathon (SIH) Internals at MMMUT — demonstrated problem-solving in a competitive tech environment' },
-    { text: 'Founding member of FLUX, Department of Computer Science and Engineering at MMMUT' },
-];
-
-/* ─── Experience Card Sub-component ───────────────────────────────────────── */
-
-const ExperienceCard: React.FC<{ exp: ExperienceItem }> = ({ exp }) => {
-    const cardRef = useRef(null);
-    const cardInView = useInView(cardRef, { once: true, margin: '-40px' });
-    return (
-        <motion.div
-            ref={cardRef}
-            initial={{ opacity: 0, y: 30 }}
-            animate={cardInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6 }}
-            className="relative rounded-2xl overflow-hidden mb-10 border border-white/5 bg-white/[0.01]"
-        >
-            <div className="p-8 md:p-10">
-                {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
-                    <div>
-                        <h3 className="font-display font-bold text-2xl text-white mb-1">{exp.role}</h3>
-                        <p className="text-white/75 text-sm font-medium">{exp.company}</p>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0 font-mono text-[10px]">
-                        {exp.current && (
-                            <span className="inline-flex items-center gap-1.5 uppercase tracking-wider text-green-400">
-                                <span className="relative flex h-1.5 w-1.5">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-400" />
-                                </span>
-                                Current
-                            </span>
-                        )}
-                        <span className="px-3 py-1 rounded-full uppercase tracking-wider border border-white/10 bg-white/5 text-white/50">
-                            {exp.type}
-                        </span>
-                        <span className="text-white/45 font-medium">{exp.period}</span>
-                    </div>
-                </div>
-
-                {/* Bullet points */}
-                <ul className="flex flex-col gap-3 mb-6">
-                    {exp.description.map((d, j) => (
-                        <motion.li
-                            key={j}
-                            initial={{ opacity: 0, x: -12 }}
-                            animate={cardInView ? { opacity: 1, x: 0 } : {}}
-                            transition={{ duration: 0.4, delay: 0.2 + j * 0.08 }}
-                            className="flex items-start gap-3 text-white/60 text-sm leading-relaxed"
-                        >
-                            <span className="mt-2 shrink-0 w-1.5 h-1.5 rounded-full bg-white/25" />
-                            {d}
-                        </motion.li>
-                    ))}
-                </ul>
-
-                {/* Tech used */}
-                <div className="flex flex-wrap gap-2">
-                    {exp.techUsed.map((t) => (
-                        <span key={t} className="px-2.5 py-0.5 rounded text-[9px] font-mono bg-white/5 text-white/50 border border-white/5">
-                            {t}
-                        </span>
-                    ))}
-                </div>
-            </div>
-        </motion.div>
-    );
-};
-
-/* ─── Experience Section ───────────────────────────────────────────────────── */
 
 const Experience: React.FC = () => {
-    const headingRef = useRef(null);
-    const headingInView = useInView(headingRef, { once: true, margin: '-60px' });
-
     return (
-        <section id="experience" className="relative bg-dark-900 overflow-hidden py-28 border-t border-white/5">
-            {/* Background elements */}
+        <section id="experience" className="relative bg-light-bg py-28 border-t border-black/5">
             <div className="absolute inset-0 dot-pattern pointer-events-none opacity-30" />
-            <div className="absolute inset-0 bg-hero-gradient pointer-events-none" />
 
-            <div className="relative z-10 max-w-6xl mx-auto px-6 md:px-8">
+            <div className="relative z-10 max-w-4xl mx-auto px-6 md:px-8 w-full">
+                
                 {/* Heading */}
-                <div ref={headingRef} className="mb-16">
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={headingInView ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 0.6 }}
-                    >
-                        <span className="text-[10px] font-mono text-white/30 uppercase tracking-widest block mb-3">
-                            Employment & History
-                        </span>
-                        <h2 className="font-display font-bold text-3xl sm:text-4xl md:text-5xl text-white mb-4 leading-tight">
-                            Experience & Leadership
-                        </h2>
-                        <p className="text-sm md:text-base text-white/40 max-w-xl leading-relaxed">
-                            My professional journey, positions of responsibility, and university achievements.
-                        </p>
-                    </motion.div>
-                </div>
+                <motion.div 
+                    initial={{ opacity: 0, y: 15 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                    className="mb-20 text-left"
+                >
+                    <span className="text-[10px] font-mono text-indigo-500 font-bold uppercase tracking-widest block mb-3">
+                        [GROWTH_TIMELINE]
+                    </span>
+                    <h2 className="font-display font-black text-4xl sm:text-5xl text-zinc-900 mb-4 leading-none">
+                        HISTORY & EXPERIENCE
+                    </h2>
+                    <p className="text-sm text-zinc-500 max-w-xl leading-relaxed">
+                        My career checkpoints, campus leadership positions, and professional developer achievements.
+                    </p>
+                </motion.div>
 
-                {/* Experience Card */}
-                {experiences.map((exp, i) => (
-                    <ExperienceCard key={i} exp={exp} />
-                ))}
+                {/* Vertical Timeline Track */}
+                <div className="relative border-l border-zinc-200 ml-4 md:ml-6 space-y-12">
+                    {milestones.map((m) => (
+                        <motion.div 
+                            key={m.index}
+                            initial={{ opacity: 0, x: -10 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, margin: '-60px' }}
+                            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                            className="relative pl-8 group"
+                        >
+                            {/* Circle Node on line */}
+                            <div className="absolute left-[-6px] top-1.5 w-3 h-3 rounded-full bg-white border-2 border-indigo-500 group-hover:bg-indigo-500 transition-colors duration-300 z-10" />
 
-                {/* Two column: Positions + Achievements */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-                    {/* Positions of Responsibility */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-40px' }}
-                        transition={{ duration: 0.6 }}
-                        className="rounded-2xl p-7"
-                        style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}
-                    >
-                        <h3 className="font-display font-bold text-lg text-white mb-5 flex items-center gap-2">
-                            <span className="text-accent-blue">⚡</span> Positions of Responsibility
-                        </h3>
-                        <div className="flex flex-col gap-4">
-                            {positions.map((p, i) => (
-                                <div key={i} className="flex items-start gap-3 group">
-                                    <div className="mt-1 shrink-0 w-2 h-2 rounded-full bg-accent-blue/40 group-hover:bg-accent-blue transition-colors duration-200" />
-                                    <div>
-                                        <p className="text-white/80 text-sm font-medium">{p.role}</p>
-                                        <p className="text-white/60 text-xs mt-0.5">{p.org}</p>
-                                        <p className="text-white/50 text-[10px] font-medium tracking-wider uppercase mt-1">{p.period}</p>
+                            {/* Timeline Card */}
+                            <div className="relative p-6 md:p-8 rounded-xl border border-black/5 bg-white shadow-sm hover:shadow-md transition-shadow duration-300">
+                                <TechCorners />
+
+                                {/* Card Header */}
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 font-mono text-[10px] text-zinc-400">
+                                    <span className="font-bold px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 w-fit">
+                                        STAGE_{m.index} // {m.type.toUpperCase()}
+                                    </span>
+                                    <span className="font-medium text-zinc-500">{m.period}</span>
+                                </div>
+
+                                {/* Title */}
+                                <h3 className="font-display font-bold text-lg sm:text-xl text-zinc-900 leading-tight">
+                                    {m.role}
+                                </h3>
+                                <p className="text-xs font-mono text-indigo-500 mt-1 uppercase font-semibold">
+                                    {m.organization}
+                                </p>
+
+                                {/* Contribution quote */}
+                                <p className="text-xs text-zinc-600 leading-relaxed italic mt-4 font-light border-l border-zinc-200 pl-3">
+                                    "{m.contribution}"
+                                </p>
+
+                                {/* Bullets */}
+                                <ul className="mt-5 space-y-2 text-left text-xs sm:text-sm text-zinc-500">
+                                    {m.bullets.map((b, bi) => (
+                                        <li key={bi} className="flex items-start gap-2">
+                                            <span className="text-indigo-500 shrink-0 font-bold">•</span>
+                                            <span className="leading-relaxed">{b}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+
+                                {/* Tech stack */}
+                                {m.techStack && (
+                                    <div className="pt-5 border-t border-zinc-100 mt-5 flex flex-wrap gap-1.5">
+                                        {m.techStack.map((tech) => (
+                                            <span 
+                                                key={tech} 
+                                                className="px-2 py-0.5 rounded text-[10px] font-mono bg-zinc-50 text-zinc-500 border border-zinc-200/50"
+                                            >
+                                                {tech}
+                                            </span>
+                                        ))}
                                     </div>
-                                </div>
-                            ))}
-                        </div>
-                    </motion.div>
-
-                    {/* Achievements */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-40px' }}
-                        transition={{ duration: 0.6, delay: 0.1 }}
-                        className="rounded-2xl p-7"
-                        style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}
-                    >
-                        <h3 className="font-display font-bold text-lg text-white mb-5 flex items-center gap-2">
-                            <span className="text-accent-glow">🏆</span> Achievements
-                        </h3>
-                        <div className="flex flex-col gap-4">
-                            {achievements.map((a, i) => (
-                                <div key={i} className="flex items-start gap-3 group">
-                                    <div className="mt-1 shrink-0 w-2 h-2 rounded-full bg-accent-glow/40 group-hover:bg-accent-glow transition-colors duration-200" />
-                                    <p className="text-white/75 text-sm leading-relaxed">{a.text}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </motion.div>
+                                )}
+                            </div>
+                        </motion.div>
+                    ))}
                 </div>
-            </div>
 
-            {/* Bottom gradient */}
-            <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-dark-900 to-transparent pointer-events-none" />
+                {/* Progress bar info */}
+                <div className="mt-16 pt-6 border-t border-zinc-100 flex justify-between items-center font-mono text-[10px] text-zinc-400 select-none">
+                    <span>GROWTH_PROGRESS_MONITOR</span>
+                    <span>TIMELINE: SYNC_VERIFIED</span>
+                </div>
+
+            </div>
         </section>
     );
 };
