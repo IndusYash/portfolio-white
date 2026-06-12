@@ -1,4 +1,4 @@
-/* eslint-disable react/no-unknown-property */
+/* eslint-disable */
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
@@ -36,210 +36,254 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
     ctx.closePath();
 }
 
-function drawCard(ctx: CanvasRenderingContext2D, W: number, H: number, photo?: HTMLImageElement, hoverProgress: number = 0) {
+function drawFrontCard(ctx: CanvasRenderingContext2D, W: number, H: number, photo?: HTMLImageElement, hoverProgress: number = 0) {
     ctx.clearRect(0, 0, W, H);
 
     // ── Background ──────────────────────────────────────────────────────────
-    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    bgGrad.addColorStop(0, '#0a091c'); // very dark navy/black
-    bgGrad.addColorStop(0.5, '#0e0c29');
-    bgGrad.addColorStop(1, '#070614');
-    ctx.fillStyle = bgGrad;
-    roundRect(ctx, 0, 0, W, H, 32);
+    ctx.fillStyle = '#08080a';
+    roundRect(ctx, 0, 0, W, H, 64);
     ctx.fill();
 
-    // ── Neon Gradient Border ───────────────────────────────────────────
+    // ── Technical Grid Details ──
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
+    ctx.lineWidth = 1.5;
+    for (let x = 60; x < W; x += 60) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 60; y < H; y += 60) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // ── Dynamic Elegant Border ───────────────────────────────────────────
     const borderGrad = ctx.createLinearGradient(0, 0, W, H);
-    borderGrad.addColorStop(0, 'rgba(168, 85, 247, 0.7)'); // purple
-    borderGrad.addColorStop(0.5, 'rgba(99, 102, 241, 0.7)'); // indigo
-    borderGrad.addColorStop(1, 'rgba(6, 182, 212, 0.7)'); // cyan
+    borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.15)');
+    borderGrad.addColorStop(0.5, `rgba(139, 92, 246, ${0.15 + hoverProgress * 0.2})`);
+    borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.15)');
     ctx.strokeStyle = borderGrad;
-    ctx.lineWidth = 6;
-    roundRect(ctx, 3, 3, W - 6, H - 6, 32);
+    ctx.lineWidth = 10;
+    roundRect(ctx, 5, 5, W - 10, H - 10, 64);
     ctx.stroke();
 
-    // ── Glow blobs ───────────────────────────────────────────────────────
-    const blobGrad = ctx.createRadialGradient(W * 0.82, H * 0.12, 0, W * 0.82, H * 0.12, W * 0.65);
-    blobGrad.addColorStop(0, `rgba(168, 85, 247, ${0.22 + hoverProgress * 0.1})`); // dimmed purple glow
-    blobGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
-    ctx.fillStyle = blobGrad; ctx.fillRect(0, 0, W, H);
-
-    const blobGrad2 = ctx.createRadialGradient(W * 0.15, H * 0.9, 0, W * 0.15, H * 0.9, W * 0.6);
-    blobGrad2.addColorStop(0, `rgba(6, 182, 212, ${0.18 + hoverProgress * 0.08})`); // dimmed cyan glow
-    blobGrad2.addColorStop(1, 'rgba(6, 182, 212, 0)');
-    ctx.fillStyle = blobGrad2;
-    ctx.fillRect(0, 0, W, H);
-
-    // ── Top gradient bar ────────────────────────────────────────────────────
-    const topGrad = ctx.createLinearGradient(0, 0, W, 0);
-    topGrad.addColorStop(0, '#a855f7');
-    topGrad.addColorStop(0.5, '#6366f1');
-    topGrad.addColorStop(1, '#06b6d4');
-    ctx.fillStyle = topGrad;
-    roundRect(ctx, 0, 0, W, 10, 0);
-    ctx.fill();
-
     // ── Lanyard hole ────────────────────────────────────────────────────────
-    const holeX = W / 2, holeY = 50, holeR = 18;
-    ctx.fillStyle = '#0a0a1e';
+    const holeX = W / 2, holeY = 100, holeR = 32;
+    ctx.fillStyle = '#050507';
     ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.fill();
-    const holeRingGrad = ctx.createLinearGradient(holeX - holeR, holeY - holeR, holeX + holeR, holeY + holeR);
-    holeRingGrad.addColorStop(0, '#c4b5fd'); holeRingGrad.addColorStop(1, '#818cf8');
-    ctx.strokeStyle = holeRingGrad; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.stroke();
 
-    // ── Badge ───────────────────────────────────────────────────────────────
-    const badgeW = 260, badgeH = 32, badgeX = W / 2 - badgeW / 2, badgeY = 82;
-    const badgeGrad = ctx.createLinearGradient(badgeX, 0, badgeX + badgeW, 0);
-    badgeGrad.addColorStop(0, 'rgba(168,85,247,0.8)'); badgeGrad.addColorStop(1, 'rgba(99,102,241,0.8)');
-    ctx.fillStyle = badgeGrad; roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 16); ctx.fill();
-    ctx.strokeStyle = 'rgba(216,180,254,1.0)'; ctx.lineWidth = 1.5;
-    roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 16); ctx.stroke();
+    // ── Header Badge Title ──────────────────────────────────────────────────
+    const badgeW = 460, badgeH = 64, badgeX = W / 2 - badgeW / 2, badgeY = 160;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+    roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)'; ctx.lineWidth = 2;
+    roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 12); ctx.stroke();
     
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
-    ctx.shadowBlur = 4;
-    ctx.shadowOffsetY = 1.5;
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Arial, sans-serif';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.font = 'bold 26px monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.strokeStyle = '#080820';
-    ctx.lineWidth = 3.5;
-    ctx.lineJoin = 'round';
-    ctx.strokeText('AI DEVELOPER  •  AGENT ARCHITECT', W / 2, badgeY + badgeH / 2);
-    ctx.fillText('AI DEVELOPER  •  AGENT ARCHITECT', W / 2, badgeY + badgeH / 2);
-    ctx.restore();
+    ctx.fillText('• MEMBER IDENTITY CARD •', W / 2, badgeY + badgeH / 2);
 
-    // ── Photo ────────────────────────────────────────────────────────────────
-    const photoX = W / 2, photoY = 240, photoR = 100;
-    const ringGrad = ctx.createLinearGradient(photoX - photoR, photoY - photoR, photoX + photoR, photoY + photoR);
-    ringGrad.addColorStop(0, '#a855f7'); ringGrad.addColorStop(0.5, '#6366f1'); ringGrad.addColorStop(1, '#06b6d4');
-    
+    // ── Photo Frame (Square with rounded corners) ───────────────────────────
+    const photoSize = 360;
+    const photoX = W / 2 - photoSize / 2;
+    const photoY = 275;
+    const photoR = 32;
+
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 4;
-    ctx.strokeStyle = ringGrad; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(photoX, photoY, photoR + 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 8;
+    roundRect(ctx, photoX - 10, photoY - 10, photoSize + 20, photoSize + 20, photoR + 8);
+    ctx.stroke();
     ctx.restore();
 
     if (photo) {
         ctx.save();
-        ctx.beginPath(); ctx.arc(photoX, photoY, photoR, 0, Math.PI * 2); ctx.clip();
-        const size = photoR * 2, aspect = photo.width / photo.height;
-        let sw = size, sh = size;
-        if (aspect > 1) sw = size * aspect; else sh = size / aspect;
-        ctx.filter = 'brightness(1.15) contrast(1.1)'; // slightly improved brightness & contrast
-        ctx.drawImage(photo, photoX - sw / 2, photoY - sh / 2, sw, sh);
-        ctx.filter = 'none'; ctx.restore();
+        roundRect(ctx, photoX, photoY, photoSize, photoSize, photoR);
+        ctx.clip();
+        const aspect = photo.width / photo.height;
+        let sw = photoSize, sh = photoSize;
+        let sx = photoX, sy = photoY;
+        if (aspect > 1) {
+            sw = photoSize * aspect;
+            sx = photoX - (sw - photoSize) / 2;
+        } else {
+            sh = photoSize / aspect;
+            sy = photoY - (sh - photoSize) / 2;
+        }
+        ctx.filter = 'contrast(1.05) saturate(0.9)';
+        ctx.drawImage(photo, sx, sy, sw, sh);
+        ctx.filter = 'none';
+        ctx.restore();
     } else {
-        const fg = ctx.createRadialGradient(photoX, photoY - photoR * 0.3, 0, photoX, photoY, photoR);
-        fg.addColorStop(0, '#c084fc'); fg.addColorStop(1, '#6366f1');
-        ctx.fillStyle = fg;
-        ctx.beginPath(); ctx.arc(photoX, photoY, photoR, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 44px Arial, sans-serif';
+        ctx.fillStyle = '#18181b';
+        ctx.save();
+        roundRect(ctx, photoX, photoY, photoSize, photoSize, photoR);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.font = 'bold 80px system-ui, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('YO', photoX, photoY);
+        ctx.fillText('YO', W / 2, photoY + photoSize / 2);
     }
 
-    // ── Name ─────────────────────────────────────────────────────────────────
-    ctx.save();
-    // Use dark shadow for outline contrast
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetX = 2;
-    ctx.shadowOffsetY = 3;
+    // ── Name Text (Typographic, Elegant, High-Contrast) ──────────────────────
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 44px Arial, sans-serif';
+    ctx.font = 'bold 72px system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('YASHVARDHAN OJHA', W / 2, 735);
     
-    // Draw thick dark outline for crisp text contrast
-    ctx.strokeStyle = '#080820';
-    ctx.lineWidth = 6;
-    ctx.lineJoin = 'round';
-    
-    ctx.strokeText('YASHVARDHAN', W / 2, 384);
-    ctx.fillText('YASHVARDHAN', W / 2, 384);
-    
-    ctx.strokeText('OJHA', W / 2, 430);
-    ctx.fillText('OJHA', W / 2, 430);
-    ctx.restore();
+    // ── Subtitle (Role) ──
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.font = 'bold 36px monospace';
+    ctx.fillText('AI SYSTEMS ENGINEER', W / 2, 795);
 
-    // ── Divider ──────────────────────────────────────────────────────────────
-    const divGrad = ctx.createLinearGradient(W / 2 - 120, 0, W / 2 + 120, 0);
-    divGrad.addColorStop(0, 'transparent'); divGrad.addColorStop(0.3, '#a855f7');
-    divGrad.addColorStop(0.7, '#06b6d4'); divGrad.addColorStop(1, 'transparent');
-    ctx.strokeStyle = divGrad; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(W / 2 - 120, 448); ctx.lineTo(W / 2 + 120, 448); ctx.stroke();
+    // ── Divider ──
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(W / 2 - 240, 845); ctx.lineTo(W / 2 + 240, 845); ctx.stroke();
 
-    // ── Role ─────────────────────────────────────────────────────────────────
-    ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-    ctx.shadowBlur = 4;
-    ctx.shadowOffsetX = 1;
-    ctx.shadowOffsetY = 2;
-    ctx.fillStyle = '#a5d8ff'; // slightly brighter/cleaner light blue
-    ctx.font = 'bold 15px Arial, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    
-    ctx.strokeStyle = '#080820';
-    ctx.lineWidth = 4;
-    ctx.lineJoin = 'round';
-    ctx.strokeText('AI DEVELOPER  •  AGENTIC AI', W / 2, 468);
-    ctx.fillText('AI DEVELOPER  •  AGENTIC AI', W / 2, 468);
-    ctx.restore();
-
-    // ── Info rows ────────────────────────────────────────────────────────────
+    // ── Info Grid (Higher contrast, larger font size) ────────────────────────
     const infoData = [
-        { icon: '🎓', label: 'MMMUT, Gorakhpur' },
-        { icon: '💻', label: 'B.Tech CSE' },
-        { icon: '📅', label: 'Class of 2027' },
+        { label: 'AFFILIATION', value: 'ATG World Networks' },
+        { label: 'CREDENTIAL', value: 'B.Tech CSE (Class of 2027)' },
+        { label: 'STATUS', value: 'ACTIVE AI RESEARCH' },
     ];
-    const rowH = 46, rowStartY = 480, rowPad = 7;
+    const rowH = 92, rowStartY = 870, rowPad = 16;
     infoData.forEach((item, i) => {
         const ry = rowStartY + i * (rowH + rowPad);
-        const rx = 30, rw = W - 60;
-        const rBg = ctx.createLinearGradient(rx, ry, rx + rw, ry);
-        rBg.addColorStop(0, 'rgba(168, 85, 247, 0.25)'); // glowing background gradient
-        rBg.addColorStop(1, 'rgba(6, 182, 212, 0.15)');
-        ctx.fillStyle = rBg; roundRect(ctx, rx, ry, rw, rowH, 10); ctx.fill();
-        ctx.strokeStyle = 'rgba(196, 181, 253, 0.8)'; ctx.lineWidth = 1.5;
-        roundRect(ctx, rx, ry, rw, rowH, 10); ctx.stroke();
+        const rx = 70, rw = W - 140;
         
-        ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-        ctx.shadowBlur = 4;
-        ctx.shadowOffsetX = 1;
-        ctx.shadowOffsetY = 1.5;
-        ctx.font = '18px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ctx.fillText(item.icon, rx + 12, ry + rowH / 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+        roundRect(ctx, rx, ry, rw, rowH, 14); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)'; ctx.lineWidth = 2;
+        roundRect(ctx, rx, ry, rw, rowH, 14); ctx.stroke();
         
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px Arial, sans-serif';
-        ctx.strokeStyle = '#080820';
-        ctx.lineWidth = 4;
-        ctx.lineJoin = 'round';
-        ctx.strokeText(item.label, rx + 40, ry + rowH / 2);
-        ctx.fillText(item.label, rx + 40, ry + rowH / 2);
-        ctx.restore();
+        // Label on left (higher contrast and size)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.font = 'bold 28px monospace';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, rx + 28, ry + rowH / 2);
+        
+        // Value on right (solid white for maximum contrast and size)
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 32px monospace';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(item.value, rx + rw - 28, ry + rowH / 2);
     });
 
-    // ── Bottom bar ────────────────────────────────────────────────────────────
-    const botGrad = ctx.createLinearGradient(0, 0, W, 0);
-    botGrad.addColorStop(0, '#a855f7'); botGrad.addColorStop(0.5, '#6366f1');
-    botGrad.addColorStop(1, '#06b6d4');
-    ctx.fillStyle = botGrad; roundRect(ctx, 0, H - 8, W, 8, 0); ctx.fill();
+    // ── Bottom Technical Bar ──
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    roundRect(ctx, 0, H - 12, W, 12, 0); ctx.fill();
+}
+
+function drawBackCard(ctx: CanvasRenderingContext2D, W: number, H: number, hoverProgress: number = 0) {
+    ctx.clearRect(0, 0, W, H);
+
+    // ── Background ──────────────────────────────────────────────────────────
+    ctx.fillStyle = '#08080a';
+    roundRect(ctx, 0, 0, W, H, 64);
+    ctx.fill();
+
+    // ── Technical Grid Details ──
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.015)';
+    ctx.lineWidth = 1.5;
+    for (let x = 60; x < W; x += 60) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 60; y < H; y += 60) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // ── Dynamic Elegant Border ───────────────────────────────────────────
+    const borderGrad = ctx.createLinearGradient(0, 0, W, H);
+    borderGrad.addColorStop(0, 'rgba(255, 255, 255, 0.15)');
+    borderGrad.addColorStop(0.5, `rgba(139, 92, 246, ${0.15 + hoverProgress * 0.2})`);
+    borderGrad.addColorStop(1, 'rgba(255, 255, 255, 0.15)');
+    ctx.strokeStyle = borderGrad;
+    ctx.lineWidth = 10;
+    roundRect(ctx, 5, 5, W - 10, H - 10, 64);
+    ctx.stroke();
+
+    // ── Lanyard hole ──
+    const holeX = W / 2, holeY = 100, holeR = 32;
+    ctx.fillStyle = '#050507';
+    ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.stroke();
+
+    // ── Barcode Detail in Center ──
+    const barY = H * 0.38;
+    const barH = 180;
+    const barW = 500;
+    const barX = W / 2 - barW / 2;
+    
+    // Draw background for barcode
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    roundRect(ctx, barX, barY, barW, barH, 8); ctx.fill();
+    
+    // Draw black lines of barcode (with stable deterministic generation)
+    ctx.fillStyle = '#050507';
+    let currX = barX + 30;
+    const endX = barX + barW - 30;
+    let seed = 42;
+    function pseudoRandom() {
+        const x = Math.sin(seed++) * 10000;
+        return x - Math.floor(x);
+    }
+    while (currX < endX) {
+        const w = Math.floor(pseudoRandom() * 8) + 2;
+        if (currX + w < endX) {
+            ctx.fillRect(currX, barY + 15, w, barH - 30);
+        }
+        currX += w + Math.floor(pseudoRandom() * 8) + 2;
+    }
+    
+    // Barcode label (larger & higher contrast)
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.font = 'bold 22px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('SECURE IDENTIFICATION BARCODE', W / 2, barY + barH + 45);
+    ctx.fillText('YO-2027-NODE-RAPID-ACCESS', W / 2, barY + barH + 80);
+
+    // ── Large watermark ──
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+    ctx.font = 'bold 120px system-ui, sans-serif';
+    ctx.fillText('Y.O.', W / 2, H * 0.78);
+
+    // ── Bottom Technical Bar ──
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    roundRect(ctx, 0, H - 12, W, 12, 0); ctx.fill();
 }
 
 function makeCardTexture(photo?: HTMLImageElement, hoverProgress: number = 0): THREE.CanvasTexture {
-    const W = 512, H = 720;  // 512×720 — keeps fonts proportional to 3D mesh
+    const W = 1024, H = 1440;
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d')!;
-    drawCard(ctx, W, H, photo, hoverProgress);
+    drawFrontCard(ctx, W, H, photo, hoverProgress);
     const tex = new THREE.CanvasTexture(canvas);
-    tex.minFilter = THREE.LinearFilter;  // prevents mipmap blur
+    tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
-    tex.generateMipmaps = false;          // no mipmaps = no blur
+    tex.generateMipmaps = false;
     tex.anisotropy = 16;
+    tex.needsUpdate = true;
+    return tex;
+}
+
+function makeBackTexture(hoverProgress: number = 0): THREE.CanvasTexture {
+    const W = 1024, H = 1440;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d')!;
+    drawBackCard(ctx, W, H, hoverProgress);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.anisotropy = 16;
+    // Mirror horizontally so it renders text in the correct direction on the back of the box
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.repeat.x = -1;
+    tex.offset.x = 1;
     tex.needsUpdate = true;
     return tex;
 }
@@ -308,23 +352,43 @@ function Band({ isMobile = false }: BandProps) {
         linearDamping: 4,
     };
 
-    // ── Card material with photo ─────────────────────────────────────────────
-    const [cardMat] = useState(() =>
-        new THREE.MeshStandardMaterial({
-            map: makeCardTexture(), // render immediately with fallback
+    // ── Card materials ───────────────────────────────────────────────────────
+    const [frontMat, backMat, sideMat] = useMemo(() => {
+        const fmTex = makeCardTexture();
+        const fm = new THREE.MeshStandardMaterial({
+            map: fmTex,
             roughness: 0.35,
             metalness: 0.05,
             envMapIntensity: 0.7,
-        })
-    );
+            emissive: new THREE.Color(0xffffff),
+            emissiveMap: fmTex,
+            emissiveIntensity: 0.15,
+        });
+        const bmTex = makeBackTexture();
+        const bm = new THREE.MeshStandardMaterial({
+            map: bmTex,
+            roughness: 0.35,
+            metalness: 0.05,
+            envMapIntensity: 0.7,
+            emissive: new THREE.Color(0xffffff),
+            emissiveMap: bmTex,
+            emissiveIntensity: 0.15,
+        });
+        const sm = new THREE.MeshStandardMaterial({
+            color: '#121214',
+            roughness: 0.6,
+            metalness: 0.1,
+        });
+        return [fm, bm, sm];
+    }, []);
 
     // ── Static geometry & materials ──────────────────────────────────────────
     const { cardGeo, clipGeo, clampGeo, metalMat, bandMat } = useMemo(() => ({
         cardGeo: new THREE.BoxGeometry(0.8, 1.125, 0.01),
         clipGeo: new THREE.BoxGeometry(0.15, 0.3, 0.05),
         clampGeo: new THREE.BoxGeometry(0.15, 0.3, 0.05),
-        metalMat: new THREE.MeshStandardMaterial({ color: '#b8a0e0', roughness: 0.2, metalness: 0.9 }),
-        bandMat: new THREE.MeshStandardMaterial({ color: '#7c3aed', roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide }),
+        metalMat: new THREE.MeshStandardMaterial({ color: '#e4e4e7', roughness: 0.2, metalness: 0.95 }),
+        bandMat: new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.6, metalness: 0.1, side: THREE.DoubleSide }),
     }), []);
 
     // ── Rope curve ───────────────────────────────────────────────────────────
@@ -355,12 +419,14 @@ function Band({ isMobile = false }: BandProps) {
         img.src = '/yash.jpg';
         img.onload = () => {
             setLoadedPhoto(img);
-            if (cardMat.map) cardMat.map.dispose();
-            cardMat.map = makeCardTexture(img, 0);
-            cardMat.map.needsUpdate = true;
-            cardMat.needsUpdate = true;
+            if (frontMat.map) frontMat.map.dispose();
+            const tex = makeCardTexture(img, 0);
+            frontMat.map = tex;
+            frontMat.emissiveMap = tex;
+            frontMat.map.needsUpdate = true;
+            frontMat.needsUpdate = true;
         };
-    }, [cardMat]);
+    }, [frontMat]);
 
     // Animate hover progress
     useFrame((state, delta) => {
@@ -371,13 +437,23 @@ function Band({ isMobile = false }: BandProps) {
         if (Math.abs(newProgress - hoverProgress) > 0.01) {
             setHoverProgress(newProgress);
 
-            // Update texture with new hover progress
-            if (loadedPhoto) {
-                if (cardMat.map) cardMat.map.dispose();
-                cardMat.map = makeCardTexture(loadedPhoto, newProgress);
-                cardMat.map.needsUpdate = true;
-                cardMat.needsUpdate = true;
-            }
+            // Update front texture
+            const oldFront = frontMat.map;
+            const newFrontTex = makeCardTexture(loadedPhoto || undefined, newProgress);
+            frontMat.map = newFrontTex;
+            frontMat.emissiveMap = newFrontTex;
+            frontMat.map.needsUpdate = true;
+            frontMat.needsUpdate = true;
+            if (oldFront) oldFront.dispose();
+
+            // Update back texture
+            const oldBack = backMat.map;
+            const newBackTex = makeBackTexture(newProgress);
+            backMat.map = newBackTex;
+            backMat.emissiveMap = newBackTex;
+            backMat.map.needsUpdate = true;
+            backMat.needsUpdate = true;
+            if (oldBack) oldBack.dispose();
         }
         if (dragged && typeof dragged !== 'boolean') {
             vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
@@ -424,8 +500,8 @@ function Band({ isMobile = false }: BandProps) {
                     ref={card}
                     position={[0, -4.5, 0]}
                     mass={1}
-                    linearDamping={0.4}
-                    angularDamping={0.6}
+                    linearDamping={0.8}
+                    angularDamping={1.5}
                     colliders={false}
                     type={dragged ? 'kinematicPosition' : 'dynamic'}
                 >
@@ -448,7 +524,7 @@ function Band({ isMobile = false }: BandProps) {
                             );
                         }}
                     >
-                        <mesh geometry={cardGeo} material={cardMat} castShadow />
+                        <mesh geometry={cardGeo} material={[sideMat, sideMat, sideMat, sideMat, frontMat, backMat]} castShadow />
                         <mesh geometry={clipGeo} material={metalMat} position={[0, 0.65, 0.03]} />
                         <mesh geometry={clampGeo} material={metalMat} position={[0, 0.65, -0.03]} />
                     </group>
